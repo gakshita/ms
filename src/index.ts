@@ -52,7 +52,7 @@ export function ms(
   options?: Options,
 ): number | string {
   if (typeof value === 'string') {
-    const parsed: string = parse(value);
+    const parsed: number = parse(value);
     return parsed;
   } else if (typeof value === 'number') {
     return format(value, options);
