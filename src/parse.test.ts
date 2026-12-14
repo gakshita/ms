@@ -117,6 +117,12 @@ describe('parse(long string)', () => {
     expect(parse('1 week')).toBe(604800000);
   });
 
+  it('should convert fortnights to ms', () => {
+    expect(parse('2 fortnights')).toBe(2419200000);
+    expect(parse('1fn')).toBe(1209600000);
+    expect(parse('1 Fortnight')).toBe(1209600000);
+  });
+
   it('should convert months to ms', () => {
     expect(parse('1 month')).toBe(2629800000);
   });

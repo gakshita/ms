@@ -60,13 +60,29 @@ describe('format(number, { long: true })', () => {
 
   it('should support weeks', () => {
     expect(format(1 * 7 * 24 * 60 * 60 * 1000, { long: true })).toBe('1 week');
-    expect(format(2 * 7 * 24 * 60 * 60 * 1000, { long: true })).toBe('2 weeks');
+    expect(format(13 * 24 * 60 * 60 * 1000, { long: true })).toBe('2 weeks');
 
     expect(format(-1 * 1 * 7 * 24 * 60 * 60 * 1000, { long: true })).toBe(
       '-1 week',
     );
-    expect(format(-1 * 2 * 7 * 24 * 60 * 60 * 1000, { long: true })).toBe(
+    expect(format(-1 * 13 * 24 * 60 * 60 * 1000, { long: true })).toBe(
       '-2 weeks',
+    );
+  });
+
+  it('should support fortnights', () => {
+    expect(format(14 * 24 * 60 * 60 * 1000, { long: true })).toBe(
+      '1 fortnight',
+    );
+    expect(format(28 * 24 * 60 * 60 * 1000, { long: true })).toBe(
+      '2 fortnights',
+    );
+
+    expect(format(-1 * 14 * 24 * 60 * 60 * 1000, { long: true })).toBe(
+      '-1 fortnight',
+    );
+    expect(format(-1 * 28 * 24 * 60 * 60 * 1000, { long: true })).toBe(
+      '-2 fortnights',
     );
   });
 

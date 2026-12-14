@@ -116,6 +116,12 @@ describe('ms(long string)', () => {
     expect(ms('1 week')).toBe(604800000);
   });
 
+  it('should convert fortnights to ms', () => {
+    expect(ms('2 fortnights')).toBe(2419200000);
+    expect(ms('1fn')).toBe(1209600000);
+    expect(ms('1 Fortnight')).toBe(1209600000);
+  });
+
   it('should convert years to ms', () => {
     expect(ms('1 year')).toBe(31557600000);
   });
@@ -194,13 +200,23 @@ describe('ms(number, { long: true })', () => {
 
   it('should support weeks', () => {
     expect(ms(1 * 7 * 24 * 60 * 60 * 1000, { long: true })).toBe('1 week');
-    expect(ms(2 * 7 * 24 * 60 * 60 * 1000, { long: true })).toBe('2 weeks');
+    expect(ms(13 * 24 * 60 * 60 * 1000, { long: true })).toBe('2 weeks');
 
     expect(ms(-1 * 1 * 7 * 24 * 60 * 60 * 1000, { long: true })).toBe(
       '-1 week',
     );
-    expect(ms(-1 * 2 * 7 * 24 * 60 * 60 * 1000, { long: true })).toBe(
-      '-2 weeks',
+    expect(ms(-1 * 13 * 24 * 60 * 60 * 1000, { long: true })).toBe('-2 weeks');
+  });
+
+  it('should support fortnights', () => {
+    expect(ms(14 * 24 * 60 * 60 * 1000, { long: true })).toBe('1 fortnight');
+    expect(ms(28 * 24 * 60 * 60 * 1000, { long: true })).toBe('2 fortnights');
+
+    expect(ms(-1 * 14 * 24 * 60 * 60 * 1000, { long: true })).toBe(
+      '-1 fortnight',
+    );
+    expect(ms(-1 * 28 * 24 * 60 * 60 * 1000, { long: true })).toBe(
+      '-2 fortnights',
     );
   });
 
