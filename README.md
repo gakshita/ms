@@ -25,6 +25,23 @@ ms('-1h')     // -3600000
 ms('-200')    // -200
 ```
 
+### Compound Durations
+
+Several units can be combined, from the largest to the smallest, each at most once. They can be separated by spaces, a comma, or nothing. A leading `-` applies to the whole value.
+
+```ts
+ms('1h 30m')          // 5400000
+ms('1h30m')           // 5400000
+ms('2 days, 4 hours') // 187200000
+ms('-1h 30m')         // -5400000
+
+ms('1h 1h')           // NaN (a unit appears twice)
+ms('30m 1h')          // NaN (units must go from the largest to the smallest)
+ms('1h -30m')         // NaN (only a leading sign is allowed)
+```
+
+A number without a unit (milliseconds) is only allowed on its own, so `ms('1h 30')` is `NaN`.
+
 ### Convert from Milliseconds
 
 ```ts
@@ -42,6 +59,23 @@ ms(2 * 60000, { long: true })         // "2 minutes"
 ms(-3 * 60000, { long: true })        // "-3 minutes"
 ms(ms('10 hours'), { long: true })    // "10 hours"
 ```
+
+### Compound Format
+
+Pass `compound: true` to format several units. `maxUnits` (default `2`) caps the number of units; the last one is rounded. Units that are zero are left out, and a negative value has one leading `-`.
+
+```ts
+ms(5400000, { compound: true })                // "1h 30m"
+ms(5400000, { compound: true, long: true })    // "1 hour 30 minutes"
+ms(-5400000, { compound: true })               // "-1h 30m"
+ms(90061001, { compound: true })               // "1d 1h"
+ms(90061001, { compound: true, maxUnits: 5 })  // "1d 1h 1m 1s 1ms"
+ms(3600000, { compound: true })                // "1h"
+ms(7185000, { compound: true })                // "2h" (1h 59m 45s, rounded)
+ms(0, { compound: true })                      // "0ms"
+```
+
+The compound format reads back with `ms()`. Without `compound: true`, `maxUnits` is ignored and the output is unchanged.
 
 ### Input Formats (Units)
 
@@ -171,6 +205,56 @@ function example(s: string) {
   return parseStrict(str); // tsc error
 }
 ```
+
+Compound durations of up to 3 units are checked at compile time too:
+
+```ts
+parseStrict('1h 30m');          // 5400000
+parseStrict('-1d 2h 3m');       // -93780000
+parseStrict('30m 1h');          // tsc error: units must descend
+parseStrict('1h -30m');         // tsc error: only a leading sign
+parseStrict('1d 2h 3m 4s');     // tsc error: more than 3 units (valid at runtime)
+```
+
+The same check is available for your own functions as `CompoundDuration<T>`:
+
+```ts
+import { type CompoundDuration, parse } from 'ms';
+
+function wait<T extends string>(value: CompoundDuration<T>) {
+  return parse(value);
+}
+
+wait('1m 30s'); // OK
+wait('30s 1m'); // tsc error
+```
+
+`StringValue` itself is unchanged, and still describes a single value such as `'1h'`.
+
+### ISO 8601 Durations
+
+The `ms/iso` entry point converts [ISO 8601 durations](https://en.wikipedia.org/wiki/ISO_8601#Durations). It is separate, so `import { ms } from 'ms'` does not include it.
+
+```ts
+import { parseISO, formatISO } from 'ms/iso';
+
+parseISO('P1DT2H30M')  // 95400000
+parseISO('PT1.5S')     // 1500
+parseISO('P1W')        // 604800000
+parseISO('-PT1M')      // -60000
+parseISO('foo')        // NaN
+
+formatISO(95400000)    // "P1DT2H30M"
+formatISO(1500)        // "PT1.5S"
+formatISO(1209600000)  // "P14D"
+formatISO(0)           // "PT0S"
+```
+
+`parseISO` supports weeks (`W`), days (`D`), hours (`H`), minutes (`M` after `T`) and seconds (`S`). Only seconds can be fractional, written with `.` or `,`. A leading `-` or `+` applies to the whole duration.
+
+Years (`PnY`) and months (`PnM`) throw an error: in ISO 8601 they are calendar-relative (a month is 28 to 31 days), while `ms` uses fixed averages (`1y` is 365.25 days). Use weeks or days instead.
+
+`formatISO` rounds to whole milliseconds and uses days, hours, minutes and seconds only, so `parseISO` reads its output back. It throws for values that aren't finite or are beyond `Number.MAX_SAFE_INTEGER`.
 
 ## Edge Runtime Support
 

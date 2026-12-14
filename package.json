@@ -1,6 +1,6 @@
 {
   "name": "ms",
-  "version": "4.0.0",
+  "version": "4.1.0",
   "description": "Tiny millisecond conversion utility",
   "repository": {
     "type": "git",
@@ -15,6 +15,13 @@
         "default": "./dist/index.js"
       },
       "default": "./dist/index.js"
+    },
+    "./iso": {
+      "import": {
+        "types": "./dist/iso.d.ts",
+        "default": "./dist/iso.js"
+      },
+      "default": "./dist/iso.js"
     }
   },
   "sideEffects": false,
