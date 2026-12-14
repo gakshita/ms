@@ -3,11 +3,13 @@ const m = s * 60;
 const h = m * 60;
 const d = h * 24;
 const w = d * 7;
+const fn = w * 2;
 const y = d * 365.25;
 const mo = y / 12;
 
 type Years = 'years' | 'year' | 'yrs' | 'yr' | 'y';
 type Months = 'months' | 'month' | 'mo';
+type Fortnights = 'fortnights' | 'fortnight' | 'fn';
 type Weeks = 'weeks' | 'week' | 'w';
 type Days = 'days' | 'day' | 'd';
 type Hours = 'hours' | 'hour' | 'hrs' | 'hr' | 'h';
@@ -17,6 +19,7 @@ type Milliseconds = 'milliseconds' | 'millisecond' | 'msecs' | 'msec' | 'ms';
 type Unit =
   | Years
   | Months
+  | Fortnights
   | Weeks
   | Days
   | Hours
@@ -52,8 +55,7 @@ export function ms(
   options?: Options,
 ): number | string {
   if (typeof value === 'string') {
-    const parsed: string = parse(value);
-    return parsed;
+    return parse(value);
   } else if (typeof value === 'number') {
     return format(value, options);
   }
@@ -76,7 +78,7 @@ export function parse(str: string): number {
     );
   }
   const match =
-    /^(?<value>-?\d*\.?\d+) *(?<unit>milliseconds?|msecs?|ms|seconds?|secs?|s|minutes?|mins?|m|hours?|hrs?|h|days?|d|weeks?|w|months?|mo|years?|yrs?|y)?$/i.exec(
+    /^(?<value>-?\d*\.?\d+) *(?<unit>milliseconds?|msecs?|ms|seconds?|secs?|s|minutes?|mins?|m|hours?|hrs?|h|days?|d|weeks?|w|months?|mo|fortnights?|fn|years?|yrs?|y)?$/i.exec(
       str,
     );
 
@@ -107,6 +109,10 @@ export function parse(str: string): number {
     case 'month':
     case 'mo':
       return n * mo;
+    case 'fortnights':
+    case 'fortnight':
+    case 'fn':
+      return n * fn;
     case 'weeks':
     case 'week':
     case 'w':
@@ -197,6 +203,9 @@ function fmtLong(ms: number): StringValue {
   }
   if (msAbs >= mo) {
     return plural(ms, msAbs, mo, 'month');
+  }
+  if (msAbs >= fn) {
+    return plural(ms, msAbs, fn, 'fortnight');
   }
   if (msAbs >= w) {
     return plural(ms, msAbs, w, 'week');
